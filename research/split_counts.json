@@ -1,0 +1,41 @@
+{
+  "train": {
+    "patients": 961,
+    "patient_lesion_pairs": 1312,
+    "images": 1601,
+    "images_by_label": {
+      "ACK": 508,
+      "BCC": 588,
+      "MEL": 39,
+      "NEV": 170,
+      "SCC": 133,
+      "SEK": 163
+    }
+  },
+  "val": {
+    "patients": 206,
+    "patient_lesion_pairs": 284,
+    "images": 334,
+    "images_by_label": {
+      "ACK": 103,
+      "BCC": 122,
+      "MEL": 7,
+      "NEV": 34,
+      "SCC": 30,
+      "SEK": 38
+    }
+  },
+  "test": {
+    "patients": 206,
+    "patient_lesion_pairs": 295,
+    "images": 363,
+    "images_by_label": {
+      "ACK": 119,
+      "BCC": 135,
+      "MEL": 6,
+      "NEV": 40,
+      "SCC": 29,
+      "SEK": 34
+    }
+  }
+}
