@@ -27,18 +27,36 @@ The app redraws images as JPEGs with a maximum long edge of 1,600 pixels and kee
 
 ## Research benchmark
 
-[Open the separate EfficientNet experiment in Colab](https://colab.research.google.com/github/radhika23s/DermaTrace-AI/blob/main/research/DermaTrace.ipynb) · [View CPU metrics](research/cpu_metrics.json) · [Inspect split counts](research/split_counts.json)
+[Notebook in Colab](https://colab.research.google.com/github/radhika23s/DermaTrace-AI/blob/main/research/DermaTrace.ipynb) · [EfficientNet scores](research/efficientnet_metrics.json) · [MLP and Extra Trees scores](research/cpu_metrics.json) · [Split counts](research/split_counts.json)
 
-The notebook fetches original files into the runtime. A laptop download or Google Drive mount is optional. The EfficientNet experiment is prepared for a GPU run. The table below reports completed **CPU experiments** only.
+### Validation first
 
-| Image classifier | Validation macro F1 | Test macro F1 | Test accuracy |
-| --- | ---: | ---: | ---: |
-| Extra Trees | 39.8% | Unevaluated | Unevaluated |
-| Two-hidden-layer MLP | 46.3% | 37.6% | 59.0% |
+EfficientNet-B0 achieved **61.6% validation macro F1**, up **15.3 percentage points** from the MLP on the same 284 patient–lesion pairs. Macro F1 gives each of the six classes equal weight.
 
-Both classifiers use pixel-derived colour and texture summaries. We chose the MLP using validation macro F1 and scored it on 295 held-out patient–lesion pairs from 206 patients. Macro F1 gives each of six classes equal weight.
+| Model | Image features | Validation macro F1 |
+| --- | --- | ---: |
+| Extra Trees | Colour and texture summaries | 39.8% |
+| MLP | Colour and texture summaries | 46.3% |
+| EfficientNet-B0 with a linear classifier | 1,280 features from a frozen ImageNet encoder | 61.6% |
 
-**Critical limitation** — The MLP correctly classified 0 of 5 melanoma pairs and 0 of 22 squamous cell carcinoma pairs in the test set. These are exact six-class results. They do not measure the sensitivity of a binary cancer screening test. The model is unsuitable for medical use.
+The earlier run selected the MLP over Extra Trees using validation macro F1. For EfficientNet-B0, only the linear classifier was trained. Epoch 5 had the highest validation macro F1 across 20 epochs. We fixed the checkpoint before scoring the test set.
+
+### Test results
+
+**The MLP had already used this test set once.** These results compare two models on the same 295 patient–lesion pairs from 206 patients. An independent cohort would be needed to assess generalization.
+
+| Metric | MLP | EfficientNet-B0 |
+| --- | ---: | ---: |
+| Macro F1 | 37.6% | 53.2% |
+| Accuracy | 59.0% (174/295) | 63.4% (187/295) |
+| Melanoma (MEL) correct | 0/5 | 1/5 |
+| Squamous cell carcinoma (SCC) correct | 0/22 | 4/22 |
+| Basal cell carcinoma (BCC) correct | 70/100 | 58/100 |
+| ACK correct | 77/107 | 79/107 |
+| NEV correct | 15/30 | 24/30 |
+| SEK correct | 12/31 | 21/31 |
+
+EfficientNet-B0 misclassified 4 of 5 melanoma pairs and 18 of 22 SCC pairs. Its BCC count fell by 12. The counts measure exact six-class matches. They cannot establish how reliably a screening tool detects cancer. Both models are for research only and remain separate from the journal.
 
 ### Data and evaluation
 
@@ -55,7 +73,7 @@ Pacheco et al., [PAD-UFES-20, Mendeley Data v1](https://doi.org/10.17632/zr7vgbc
 - All 2,298 files decoded successfully. Exact decoded RGB duplicates occur within partitions. No identical RGB images were found across partitions. This check does not detect near duplicates.
 - Only 11 image records list Fitzpatrick type V or VI, and 804 omit the field. The Brazilian cohort cannot establish performance for Indian users or across skin tones. It also does not provide longitudinal change labels.
 
-### Reproduce the CPU benchmark
+### Reproduce the baselines
 
 Use Python 3.12 and allow approximately 8 GB for downloads and extraction. Dependencies below match the measured run. Re-running may give slightly different scores on different numerical libraries or hardware.
 
@@ -66,7 +84,13 @@ python research/pad.py data/metadata.csv
 python research/baseline.py data
 ```
 
-The script fetches missing archives and writes aggregate scores and the selected research checkpoint under the ignored  `runs/` directory. Keep model files outside the public web directory.
+The script fetches missing archives and writes aggregate scores and the selected research checkpoint under the ignored `runs/` directory. Keep model files outside the public web directory.
+
+### Reproduce the EfficientNet run
+
+Open [the notebook](research/DermaTrace.ipynb) in Colab or a local Jupyter kernel. Run the cells in order. The notebook downloads any missing data directly into the runtime. Set `PAD_ROOT` to reuse a directory containing `metadata.csv` and `images/`.
+
+For the measured CPU run we used the packages above, PyTorch 2.10.0+cpu, torchvision 0.25.0+cpu, four CPU threads and a single-process image loader. The notebook writes aggregate metrics and the classifier weights to `runs/efficientnet/`. The saved classifier requires the matching ImageNet encoder. Keep the weights private.
 
 ## Tests
 
