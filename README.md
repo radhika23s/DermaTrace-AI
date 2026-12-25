@@ -14,16 +14,17 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 Open [the local app](http://127.0.0.1:8000/). No build step or API key is required.
 
-1. Select **Compare** and try the slider on the synthetic example photos.
-2. Choose **New entry**, attach a JPG, PNG or WebP image, name the area, and add optional observations.
-3. Save a second entry for the same area. Open its timeline to review, edit or delete entries.
-4. Open **Reports**, select the areas to include, and choose **Print / Save PDF**. Photos can be excluded.
+1. Tap **Add photo** and select a JPG, PNG or WebP image up to 20 MB.
+2. Review the preview. Choose **Use photo** or **Choose another**. Warnings about focus, exposure or a possible document are optional.
+3. Enter a body area and the photo date. Add any notes or observations and select **Save entry**.
+4. Add a second photo of the same area. Open **Compare** to view both dates or use the slider. Return to the timeline to edit or delete individual entries.
+5. Open **Reports**, choose one area or all areas, and select **Download PDF**. Turn off **Include photos** for notes only. Each PDF page is an image so mixed-script notes keep their layout. The text is not searchable.
 
-The on-device quality hints use brightness and local contrast. They cannot judge clinical image quality. The slider compares unregistered views manually. Lighting, camera angle and framing can make differences appear larger or smaller.
+The journal starts empty. Capture hints use local contrast, repeated strokes and exposure clipping. They can be wrong. Lighting, angle and framing can make changes look larger or smaller in the manual comparison.
 
 ### Privacy
 
-The app redraws images as JPEGs with a maximum long edge of 1,600 pixels and keeps entries in IndexedDB. It has no analytics, remote photo store or cloud sync. The same browser profile can access saved entries. Browser cleanup, private browsing or a different site address may make them unavailable. Store sensitive exports securely. Never commit a personal journal, clinical images or reports to the repository.
+Photos and notes stay in IndexedDB in this browser profile on this site. Images are redrawn as JPEGs with a maximum long edge of 1,600 pixels. Anyone with access to the same browser profile can open saved entries. Clearing site data or ending a private session can erase them. There is no cloud sync or restorable backup. Deleting a journal entry leaves exported PDFs on your device. Keep them secure. Never commit personal images or reports.
 
 ## Research benchmark
 
@@ -101,4 +102,4 @@ PAD_META=data/metadata.csv python tests/test_research.py
 
 Use Node.js 24 for the journal tests. In PowerShell set `$env:PAD_META = 'data/metadata.csv'` before running the Python tests. With no metadata path the split test is skipped.
 
-The journal uses locally hosted DM Sans and Fraunces, with their SIL Open Font Licenses included in `dist/assets/`.
+The journal uses locally hosted DM Sans, Fraunces and Noto Sans Devanagari, with their SIL Open Font Licenses included in `dist/assets/`.
